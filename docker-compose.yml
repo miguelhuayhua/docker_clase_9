@@ -1,0 +1,58 @@
+services:
+  nextjs:
+    image: app:v1
+    container_name: nextjs_app
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    networks:
+      frontend:
+        ipv4_address: 172.19.0.10
+      internal:
+        ipv4_address: 172.20.0.10
+    restart: always
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: postgres_db
+    ports:
+      - "5432:5432"
+    env_file:
+      - .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      internal:
+        ipv4_address: 172.20.0.20
+    restart: always
+
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n_workflow
+    ports:
+      - "5678:5678"
+    env_file:
+      - .env
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      internal:
+        ipv4_address: 172.20.0.40
+    restart: always
+
+networks:
+  frontend:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.19.0.0/16
+  internal:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16
+
+volumes:
+  postgres_data:
+  n8n_data:
