@@ -1,0 +1,14 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Esto generará un Secret llamado 'app-secrets' automáticamente
+# leyendo los valores de tu archivo .env real
+secretGenerator:
+- name: app-secrets
+  envs:
+  - .env
+
+# Aquí puedes añadir tus otros archvos YAML (deployment, service, etc)
+# resources:
+# - deployment.yaml
+# - service.yaml
